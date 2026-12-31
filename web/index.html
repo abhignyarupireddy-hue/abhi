@@ -64,6 +64,7 @@ input[type=text],textarea{font:inherit;width:100%;max-width:34rem;padding:.45rem
 details.msg{border-bottom:1px solid var(--rule);padding:.5rem 0}details.msg summary{cursor:pointer;font-weight:600}
 details.msg pre{white-space:pre-wrap;font:inherit;font-size:.95rem}
 @media(max-width:700px){.flow{grid-template-columns:minmax(0,1fr)}}
+#list li.pickable{display:flex;align-items:center;gap:.5rem}#list li.pickable button{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -71,7 +72,9 @@ details.msg pre{white-space:pre-wrap;font:inherit;font-size:.95rem}
   <nav aria-label="Desk">
     <strong>Invoice review desk</strong>
     <div><a href="#run" id="tab-run">Run an invoice</a><a href="#dashboard" id="tab-dashboard">Dashboard</a></div>
-    <label class="act">Add a PDF<input id="upload" type="file" accept="application/pdf"></label>
+    <label class="act">Add a PDF<input id="upload" type="file" multiple accept=".pdf,.jpg,.jpeg,.png"></label>
+    <button class="act" id="all">Select all</button>
+    <button class="act primary" id="batch" disabled>Run selected (0)</button>
     <ul id="list" aria-label="Invoices ready to run"></ul>
     <button class="act" id="reset">Clear history</button>
   </nav>
@@ -92,6 +95,7 @@ const STEPS = [["read", "1 Read the PDF"], ["extract", "2 Extract fields"], ["va
   ["match", "4 Match to PO"], ["decide", "5 Decide"]];
 const VALIDATE = ["extraction", "required", "arithmetic", "vendor", "bank", "duplicate"];
 let names = [], data = {runs: [], pos: []}, current = null, view = 0, busy = false, filter = "";
+const picked = new Set();
 
 const rupees = v => v == null ? "not found" : "INR " + Number(v).toLocaleString("en-IN", {maximumFractionDigits: 2});
 const pause = ms => new Promise(ok => setTimeout(ok, ms));
@@ -113,10 +117,20 @@ function drawNav() {
   for (const p of ["run", "dashboard"]) p === page ? $("tab-" + p).setAttribute("aria-current", "page") : $("tab-" + p).removeAttribute("aria-current");
   $("list").replaceChildren(...names.map(n => {
     const last = data.runs.find(r => r.file === n);
-    return el("li", {}, el("button", {"aria-current": n === current, onclick: () => pick(n)},
+    const box = el("input", {type: "checkbox", "aria-label": "Select " + n,
+      onchange: e => { e.target.checked ? picked.add(n) : picked.delete(n); drawCount(); }});
+    box.checked = picked.has(n);
+    return el("li", {class: "pickable"}, box, el("button", {"aria-current": n === current, onclick: () => pick(n)},
       n.replace(/\.pdf$/, "").replace(/_/g, " "),
       el("span", {class: last ? last.decision : null}, last ? WORD[last.decision] : "Not run yet")));
   }));
+  drawCount();
+}
+
+function drawCount() {
+  $("batch").textContent = "Run selected (" + picked.size + ")";
+  $("batch").disabled = !picked.size;
+  $("all").textContent = names.length && names.every(n => picked.has(n)) ? "Clear selection" : "Select all";
 }
 
 async function load() {
@@ -294,9 +308,10 @@ async function openPast(id) {
   scrollTo(0, 0);
 }
 
-async function runAll() {
+async function runAll(list) {
+  if (busy) return;
   history.replaceState(null, "", "#run");
-  for (const n of [...names]) {
+  for (const n of list) {
     current = n;
     showReady();
     const mine = view + 1;
@@ -328,7 +343,7 @@ async function showDashboard() {
     el("p", {class: "lead"}, flagged.length ? rupees(flagged.reduce((t, r) => t + Number(r.at_risk), 0)) +
       " flagged before payment, across " + flagged.length + " invoice(s)." : "No money flagged yet."),
     el("p", {class: "meta"}, "Whole invoice for a duplicate or changed bank account; only the excess for price or PO overrun. Latest run of each file."),
-    el("div", {class: "bar"}, el("button", {class: "act", onclick: runAll}, "Run every invoice"),
+    el("div", {class: "bar"}, el("button", {class: "act", onclick: () => runAll([...names])}, "Run every invoice"),
       el("label", {}, "Show ", select)),
     el("h2", {}, "Run history"),
     rows.length ? table(["When", "Invoice", "Vendor", "Amount", "PO", "Decision", "Status", "Why"], rows.map(r => [
@@ -346,15 +361,23 @@ async function showDashboard() {
 
 function route() { view++; location.hash === "#dashboard" ? showDashboard() : showReady(); }
 $("upload").onchange = async e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    const out = await api("/api/upload?name=" + encodeURIComponent(file.name), {method: "POST", body: file});
-    await load();
-    pick(out.file);
-  } catch (err) { alert(err.message); }
+  let last = null;
+  for (const file of [...e.target.files]) {
+    try {
+      const out = await api("/api/upload?name=" + encodeURIComponent(file.name), {method: "POST", body: file});
+      last = out.file;
+      picked.add(last);
+    } catch (err) { alert(file.name + ": " + err.message); }
+  }
   e.target.value = "";
+  if (last) { await load(); pick(last); }
 };
+$("all").onclick = () => {
+  const every = names.every(n => picked.has(n));
+  names.forEach(n => every ? picked.delete(n) : picked.add(n));
+  drawNav();
+};
+$("batch").onclick = () => runAll(names.filter(n => picked.has(n)));
 $("reset").onclick = async () => {
   if (!confirm("Clear all run history and recorded invoices?")) return;
   await api("/api/reset", {method: "POST"});
