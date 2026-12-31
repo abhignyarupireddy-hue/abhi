@@ -1,0 +1,367 @@
+{
+  "file": "02_split_po_overbill_SCAN.pdf",
+  "decision": "REVIEW",
+  "headline": "INR 36,000 more than remains on PO-1001 after 2 earlier invoice(s).",
+  "actions": [
+    {
+      "owner": "Procurement",
+      "action": "Raise a PO amendment or ask for a corrected invoice.",
+      "outcome": "REVIEW",
+      "check": "PO balance"
+    },
+    {
+      "owner": "Procurement",
+      "action": "Challenge the extra units.",
+      "outcome": "REVIEW",
+      "check": "Quantity billed"
+    },
+    {
+      "owner": "Receiving",
+      "action": "Hold until the goods receipt is posted.",
+      "outcome": "HOLD",
+      "check": "Goods received"
+    }
+  ],
+  "method": "OCR",
+  "fields": {
+    "invoice_no": {
+      "value": "MOF/149",
+      "conf": 0.974,
+      "source": "Invoice No: MOF/149"
+    },
+    "date": {
+      "value": "2026-04-04",
+      "conf": 1.0,
+      "source": "Date: 04 Apr 2026"
+    },
+    "po_ref": {
+      "value": "PO-1001",
+      "conf": 0.977,
+      "source": "PO Ref: PO-1001"
+    },
+    "period": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "gstin": {
+      "value": "29AABCM1234F1Z5",
+      "conf": 0.981,
+      "source": "GSTIN: 29AABCM1234F1Z5"
+    },
+    "bank_account": {
+      "value": "50200011223344",
+      "conf": 0.992,
+      "source": "Bank: HDFC Bank A/c No: 50200011223344"
+    },
+    "site": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "subtotal": {
+      "value": "276000.00",
+      "conf": 1.0,
+      "source": "Subtotal  276,000.00"
+    },
+    "tax": {
+      "value": "49680.00",
+      "conf": 0.999,
+      "source": "SGST 9%  24,840.00"
+    },
+    "tax_inclusive": {
+      "value": false,
+      "conf": null,
+      "source": null
+    },
+    "tax_rate": {
+      "value": "18",
+      "conf": 0.999,
+      "source": "SGST 9%  24,840.00"
+    },
+    "total": {
+      "value": "325680.00",
+      "conf": 0.996,
+      "source": "Grand Total  325,680.00"
+    }
+  },
+  "lines": [
+    {
+      "description": "Ergonomic office chair",
+      "qty": "46",
+      "unit_price": "6000.00",
+      "amount": "276000.00",
+      "conf": 0.993
+    }
+  ],
+  "invoice": {
+    "invoice_no": "MOF/149",
+    "date": "2026-04-04",
+    "period": null,
+    "site": null,
+    "gross": "325680.00",
+    "net": "276000.00",
+    "basis": "subtotal printed"
+  },
+  "vendor": "Meridian Office Furnishings",
+  "po": "PO-1001",
+  "po_inferred": false,
+  "candidates": [
+    {
+      "po_no": "PO-1001",
+      "score": 0.65,
+      "evidence_weight": 0.85,
+      "signals": {
+        "description": 1.0,
+        "amount": 0.0,
+        "date": 1.0,
+        "price": 1.0
+      }
+    }
+  ],
+  "checks": [
+    {
+      "key": "extraction",
+      "title": "Extraction quality",
+      "status": "pass",
+      "reason": "All key values read at 85% confidence or better.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Read by OCR."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "required",
+      "title": "Required fields",
+      "status": "pass",
+      "reason": "Invoice number, date, vendor and total are all present.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "arithmetic",
+      "title": "Arithmetic",
+      "status": "pass",
+      "reason": "Lines, tax and total agree.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Ergonomic office chair: 46 x INR 6,000 = INR 2,76,000",
+        "INR 2,76,000 + tax INR 49,680 against total INR 3,25,680"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "vendor",
+      "title": "Approved vendor",
+      "status": "pass",
+      "reason": "GSTIN 29AABCM1234F1Z5 belongs to Meridian Office Furnishings.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "bank",
+      "title": "Bank details",
+      "status": "pass",
+      "reason": "Account matches the vendor master.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "duplicate",
+      "title": "Duplicate",
+      "status": "pass",
+      "reason": "No earlier invoice looks like this one.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Compared with 2 earlier invoice(s); number normalised to 'MOF149'."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "po",
+      "title": "Purchase order",
+      "status": "pass",
+      "reason": "PO-1001 is quoted on the invoice, open and issued to this vendor.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "tax",
+      "title": "Tax basis",
+      "status": "pass",
+      "reason": "Net INR 2,76,000 (subtotal printed). PO comparisons use this figure.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "lines",
+      "title": "Line items and price",
+      "status": "pass",
+      "reason": "Every line is on the PO at an agreed price.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Ergonomic office chair: billed INR 6,000, ordered at INR 6,000 (+0.0%)"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "balance",
+      "title": "PO balance",
+      "status": "fail",
+      "reason": "INR 36,000 more than remains on PO-1001 after 2 earlier invoice(s).",
+      "outcome": "REVIEW",
+      "owner": "Procurement",
+      "action": "Raise a PO amendment or ask for a corrected invoice.",
+      "evidence": [
+        "PO-1001 value INR 10,00,000",
+        "less MOF/118 (paid) INR 3,60,000",
+        "less MOF/131 (paid) INR 4,00,000",
+        "remaining INR 2,40,000; this invoice INR 2,76,000; tolerance INR 5,000 for the whole PO"
+      ],
+      "at_risk": "36000.00"
+    },
+    {
+      "key": "quantity",
+      "title": "Quantity billed",
+      "status": "fail",
+      "reason": "Ergonomic office chair: 106 billed against 100 ordered.",
+      "outcome": "REVIEW",
+      "owner": "Procurement",
+      "action": "Challenge the extra units.",
+      "evidence": [
+        "Ergonomic office chair: ordered 100, billed before 60, now 46"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "receipt",
+      "title": "Goods received",
+      "status": "fail",
+      "reason": "Ergonomic office chair: 6 billed but not received.",
+      "outcome": "HOLD",
+      "owner": "Receiving",
+      "action": "Hold until the goods receipt is posted.",
+      "evidence": [
+        "Ergonomic office chair: received 100, billed to date 106"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "limit",
+      "title": "Authority for inferred PO",
+      "status": "na",
+      "reason": "PO was quoted by the vendor.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    }
+  ],
+  "rows": [
+    {
+      "text": "Meridian Office Furnishings  TAX INVOICE",
+      "conf": 0.996
+    },
+    {
+      "text": "GSTIN: 29AABCM1234F1Z5",
+      "conf": 0.981
+    },
+    {
+      "text": "Invoice No: MOF/149",
+      "conf": 0.974
+    },
+    {
+      "text": "Date: 04 Apr 2026",
+      "conf": 1.0
+    },
+    {
+      "text": "PO Ref: PO-1001",
+      "conf": 0.977
+    },
+    {
+      "text": "Bill to: Kaveri Instruments Pvt Ltd, BengaluruGSTIN 29AAKCK4821M1Z3",
+      "conf": 0.993
+    },
+    {
+      "text": "Description  Qty  Rate (INR)  Amount (INR)",
+      "conf": 1.0
+    },
+    {
+      "text": "Ergonomic office chair  46  6,000.00  276,000.00",
+      "conf": 0.993
+    },
+    {
+      "text": "Subtotal  276,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "CGST 9%  24,840.00",
+      "conf": 0.999
+    },
+    {
+      "text": "SGST 9%  24,840.00",
+      "conf": 0.999
+    },
+    {
+      "text": "Grand Total  325,680.00",
+      "conf": 0.996
+    },
+    {
+      "text": "Bank: HDFC Bank A/c No: 50200011223344",
+      "conf": 0.992
+    },
+    {
+      "text": "Payment due within30 days.",
+      "conf": 0.994
+    }
+  ],
+  "ledger_entry": {
+    "vendor_id": "V01",
+    "invoice_no": "MOF/149",
+    "invoice_date": "2026-04-04",
+    "period": null,
+    "po_no": "PO-1001",
+    "net": "276000.00",
+    "status": "pending",
+    "line_qty": "1:46"
+  },
+  "messages": [
+    {
+      "to": "Procurement",
+      "subject": "Review: invoice MOF/149, Meridian Office Furnishings",
+      "body": "Hi Procurement,\n\nThis invoice needs your decision.\n\nInvoice: invoice MOF/149 from Meridian Office Furnishings, dated 2026-04-04\nPO: PO-1001\n\n- INR 36,000 more than remains on PO-1001 after 2 earlier invoice(s).\n- Ergonomic office chair: 106 billed against 100 ordered.\n\nWhat we need:\n- Raise a PO amendment or ask for a corrected invoice.\n- Challenge the extra units.\n\nThank you,\nAccounts Payable"
+    },
+    {
+      "to": "Receiving",
+      "subject": "Review: invoice MOF/149, Meridian Office Furnishings",
+      "body": "Hi Receiving,\n\nPlease check a delivery for us.\n\nInvoice: invoice MOF/149 from Meridian Office Furnishings, dated 2026-04-04\nPO: PO-1001\n\n- Ergonomic office chair: 6 billed but not received.\n\nWhat we need:\n- Hold until the goods receipt is posted.\n\nThank you,\nAccounts Payable"
+    }
+  ],
+  "at_risk": "36000.00",
+  "ms": 2300
+}

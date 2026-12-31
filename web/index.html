@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice review desk</title>
+<link rel="stylesheet" href="font.css">
+<style>
+:root{--ink:#17202b;--soft:#566272;--rule:#d9dee5;--paper:#fff;--side:#eef1f4;
+  --approve:#0f6b3f;--hold:#1d5796;--review:#8a5200;--reject:#a92020}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif}
+.desk{display:grid;grid-template-columns:19rem minmax(0,1fr);min-height:100vh}
+nav{background:var(--side);padding:1.25rem 1rem;display:flex;flex-direction:column;gap:1rem}
+nav strong{font-size:1.15rem}
+ul{list-style:none;margin:0;padding:0}
+nav li button{width:100%;text-align:left;border:0;background:none;padding:.55rem .6rem;border-radius:6px;cursor:pointer;font:inherit;color:inherit;overflow-wrap:anywhere}
+nav li button[aria-current="true"]{background:var(--paper);font-weight:650}
+nav li span{display:block;font-size:.85rem;font-weight:650}
+button.act,label.act{font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:.45rem .9rem;border-radius:6px;cursor:pointer;text-align:center}
+button.act.primary{background:var(--ink);color:#fff}
+button.act:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible,label.act:focus-within{outline:2px solid var(--hold);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+main{padding:1.5rem clamp(1rem,3vw,2.5rem) 4rem;min-width:0}
+h1{font-size:clamp(1.8rem,3vw,2.5rem);line-height:1.15;margin:0;font-weight:700}
+h2{font-size:1.15rem;margin:2rem 0 .6rem}
+.lead{font-size:1.15rem;max-width:62ch;margin:.4rem 0 .2rem}
+.meta{color:var(--soft);margin:0}
+.APPROVE{color:var(--approve)}.HOLD{color:var(--hold)}.REVIEW{color:var(--review)}.REJECT{color:var(--reject)}
+.steps{display:flex;flex-wrap:wrap;gap:.35rem 1.5rem;margin:1rem 0 0;padding:.75rem 0;border-block:1px solid var(--rule);font-size:.95rem}
+.steps b{display:block}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,22rem);gap:2.5rem;align-items:start}
+.check{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:0 1rem;padding:.65rem 0;border-bottom:1px solid var(--rule)}
+.check .state{font-weight:650;color:var(--soft)}
+.check.fail .state{color:var(--reject)}.check.warn .state{color:var(--review)}.check.pass .state{color:var(--approve)}
+.check p{margin:0}.check h3{margin:0;font-size:1rem}
+.check ul{color:var(--soft);font-size:.92rem;margin-top:.2rem;white-space:pre-wrap}
+.action{margin:.3rem 0}
+img{width:100%;border:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:.35rem .6rem .35rem 0;border-bottom:1px solid var(--rule);vertical-align:top;overflow-wrap:break-word}
+td:last-child{min-width:16rem}
+pre{background:var(--side);padding:.8rem;overflow:auto;font-size:.82rem;border-radius:6px}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1rem}
+@media(max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:810px){.desk{grid-template-columns:minmax(0,1fr);align-content:start}nav ul{max-height:11rem;overflow:auto}}
+nav a{display:block;padding:.5rem .6rem;border-radius:6px;color:inherit;text-decoration:none;font-weight:600}
+nav a[aria-current="page"]{background:var(--ink);color:#fff}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;margin:1.25rem 0;padding:0;list-style:none}
+.flow li{border-top:4px solid var(--rule);padding-top:.5rem;font-size:.92rem;color:var(--soft)}
+.flow li b{display:block;color:var(--ink);font-size:1rem}
+.flow li.doing{border-color:var(--hold)}
+.flow li.done{border-color:var(--ink)}
+.flow li.bad{border-color:var(--reject)}
+@media(prefers-reduced-motion:no-preference){.check.fresh{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.totals{display:flex;flex-wrap:wrap;gap:1rem 3rem;margin:1.25rem 0;padding:0}
+.totals div b{display:block;font-size:1.9rem;line-height:1.1}
+.scroll{overflow-x:auto}
+td button{font:inherit;background:none;border:0;padding:0;color:var(--hold);text-decoration:underline;cursor:pointer;text-align:left}
+select{font:inherit;padding:.3rem}
+input[type=text],textarea{font:inherit;width:100%;max-width:34rem;padding:.45rem;border:1px solid var(--soft);border-radius:6px}
+.form{display:grid;gap:.6rem;max-width:34rem}.form .bar{margin:0}
+details.msg{border-bottom:1px solid var(--rule);padding:.5rem 0}details.msg summary{cursor:pointer;font-weight:600}
+details.msg pre{white-space:pre-wrap;font:inherit;font-size:.95rem}
+@media(max-width:700px){.flow{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="desk">
+  <nav aria-label="Desk">
+    <strong>Invoice review desk</strong>
+    <div><a href="#run" id="tab-run">Run an invoice</a><a href="#dashboard" id="tab-dashboard">Dashboard</a></div>
+    <label class="act">Add a PDF<input id="upload" type="file" accept="application/pdf"></label>
+    <ul id="list" aria-label="Invoices ready to run"></ul>
+    <button class="act" id="reset">Clear history</button>
+  </nav>
+  <main id="main"><p>Loading.</p></main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? node[k] = v : v != null && node.setAttribute(k, v);
+  node.append(...kids.filter(k => k != null && k !== false));
+  return node;
+};
+const WORD = {APPROVE: "Approve", HOLD: "Hold", REVIEW: "Needs review", REJECT: "Reject"};
+const STATE = {pass: "Passed", warn: "Note", fail: "Failed", not_run: "Not run", na: "Not needed"};
+const STATUS = {APPROVE: "Ready to pay", HOLD: "Waiting for a document", REVIEW: "With a reviewer", REJECT: "Return to vendor"};
+const STEPS = [["read", "1 Read the PDF"], ["extract", "2 Extract fields"], ["validate", "3 Validate"],
+  ["match", "4 Match to PO"], ["decide", "5 Decide"]];
+const VALIDATE = ["extraction", "required", "arithmetic", "vendor", "bank", "duplicate"];
+let names = [], data = {runs: [], pos: []}, current = null, view = 0, busy = false, filter = "";
+
+const rupees = v => v == null ? "not found" : "INR " + Number(v).toLocaleString("en-IN", {maximumFractionDigits: 2});
+const pause = ms => new Promise(ok => setTimeout(ok, ms));
+const say = text => text === null || text === undefined || text === "" ? "not found" : String(text);
+
+async function api(url, options) {
+  const res = await fetch(url, options);
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error || res.statusText);
+  return body;
+}
+
+const table = (head, rows) => el("div", {class: "scroll"}, el("table", {},
+  el("thead", {}, el("tr", {}, ...head.map(h => el("th", {scope: "col"}, h)))),
+  el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map(c => el("td", {}, c instanceof Node ? c : say(c))))))));
+
+function drawNav() {
+  const page = location.hash === "#dashboard" ? "dashboard" : "run";
+  for (const p of ["run", "dashboard"]) p === page ? $("tab-" + p).setAttribute("aria-current", "page") : $("tab-" + p).removeAttribute("aria-current");
+  $("list").replaceChildren(...names.map(n => {
+    const last = data.runs.find(r => r.file === n);
+    return el("li", {}, el("button", {"aria-current": n === current, onclick: () => pick(n)},
+      n.replace(/\.pdf$/, "").replace(/_/g, " "),
+      el("span", {class: last ? last.decision : null}, last ? WORD[last.decision] : "Not run yet")));
+  }));
+}
+
+async function load() {
+  const [f, r] = await Promise.all([api("/api/files"), api("/api/runs")]);
+  names = f.files;
+  data = r;
+  drawNav();
+}
+
+function pick(name) {
+  current = name;
+  view++;
+  if (location.hash !== "#run") location.hash = "run";
+  else showReady();
+}
+
+const preview = name => el("img", {src: "/api/preview?file=" + encodeURIComponent(name), alt: "First page of " + name});
+
+function showReady() {
+  drawNav();
+  if (!current) current = names[0];
+  $("main").replaceChildren(
+    el("h1", {}, "Run an invoice"),
+    el("p", {class: "meta"}, current),
+    el("div", {class: "bar"}, el("button", {class: "act primary", id: "go", onclick: () => run(current)}, "Run this invoice")),
+    el("div", {class: "cols"}, el("div", {}, el("h2", {}, "What will happen"),
+      el("p", {}, "The PDF is read, its fields are extracted, and it is checked against vendors, billing history, purchase orders and goods receipts. Each step appears here as it finishes.")),
+      el("div", {}, el("h2", {}, "Invoice"), preview(current))));
+  drawNav();
+}
+
+function checkRow(c, fresh) {
+  return el("div", {class: "check " + c.status + (fresh ? " fresh" : "")},
+    el("div", {class: "state"}, STATE[c.status]),
+    el("div", {}, el("h3", {}, c.title), el("p", {}, c.reason),
+      c.evidence.length ? el("ul", {}, ...c.evidence.map(e => el("li", {}, e))) : null));
+}
+
+async function run(name) {
+  if (busy) return;
+  busy = true;
+  const mine = ++view;
+  const marks = {};
+  const flow = el("ol", {class: "flow"}, ...STEPS.map(([key, title]) =>
+    marks[key] = el("li", {}, el("b", {}, title), el("span", {}, "Waiting"))));
+  const mark = (key, cls, text) => { marks[key].className = cls; marks[key].lastChild.textContent = text; };
+  const checks = el("div", {});
+  const head = el("div", {"aria-live": "polite"}, el("h1", {}, "Running"), el("p", {class: "meta"}, name));
+  const rest = el("div", {});
+  $("main").replaceChildren(flow, head, el("div", {class: "cols"},
+    el("div", {}, el("h2", {}, "Checks"), checks), el("div", {}, el("h2", {}, "Invoice"), preview(name))), rest);
+  mark("read", "doing", "Reading. A scan takes a few seconds.");
+  const failed = {validate: 0, match: 0};
+  try {
+    const res = await fetch("/api/run?file=" + encodeURIComponent(name), {method: "POST"});
+    if (!res.ok) throw new Error((await res.json()).error);
+    const reader = res.body.getReader(), decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const {value, done} = await reader.read();
+      buffer += decoder.decode(value || new Uint8Array(), {stream: !done});
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (const line of lines) {
+        const event = JSON.parse(line);
+        if (event.type === "error") throw new Error(event.error);
+        if (mine !== view) continue;
+        if (event.type === "stage") {
+          mark(event.stage, "done", event.detail + ", " + event.ms + " ms");
+          mark(event.stage === "read" ? "extract" : "validate", "doing", "Working");
+          await pause(250);
+        } else if (event.type === "check") {
+          const phase = VALIDATE.includes(event.check.key) ? "validate" : "match";
+          if (event.check.status === "fail") failed[phase]++;
+          if (phase === "match") mark("validate", failed.validate ? "bad" : "done", failed.validate ? failed.validate + " failed" : "All passed");
+          mark(phase, "doing", event.check.title);
+          checks.append(checkRow(event.check, true));
+          await pause(220);
+        } else if (event.type === "done") {
+          mark("match", failed.match ? "bad" : "done", failed.match ? failed.match + " failed" : (event.run.po || "No PO needed"));
+          mark("decide", "done", WORD[event.run.decision] + ", " + event.run.ms + " ms in all");
+          await load();
+          outcome(event.run, head, rest);
+        }
+      }
+      if (done) break;
+    }
+  } catch (e) {
+    if (mine === view) head.replaceChildren(el("h1", {}, "Could not run this invoice"), el("p", {}, e.message));
+  } finally {
+    busy = false;
+  }
+}
+
+const status = r => r.review ? (r.review.action === "approve" ? "Approved by " : "Rejected by ") + r.review.by
+  : r.recorded ? "Recorded as " + r.recorded : STATUS[r.decision];
+
+function reviewPanel(run, redraw) {
+  if (run.review) return [el("h2", {}, "Reviewer decision"),
+    el("p", {}, el("strong", {}, status(run)), ", " + new Date(run.review.at).toLocaleString("en-GB") + ". " + run.review.reason)];
+  if (!["REVIEW", "HOLD"].includes(run.decision)) return [];
+  const who = el("input", {type: "text", id: "who", maxlength: 60, autocomplete: "name"});
+  const why = el("textarea", {id: "why", rows: 2, maxlength: 500});
+  const error = el("p", {class: "REJECT", role: "alert"});
+  const send = action => async () => {
+    try {
+      const updated = await api("/api/review?id=" + run.id, {method: "POST",
+        body: JSON.stringify({action, reviewer: who.value, reason: why.value})});
+      await load();
+      redraw(updated);
+    } catch (e) { error.textContent = e.message; }
+  };
+  return [el("h2", {}, "Your decision"), el("div", {class: "form"},
+    el("label", {for: "who"}, "Your name"), who, el("label", {for: "why"}, "Reason, kept with the run"), why,
+    el("div", {class: "bar"},
+      run.decision === "REVIEW" ? el("button", {class: "act primary", onclick: send("approve")}, "Approve anyway") : null,
+      el("button", {class: "act", onclick: send("reject")}, "Reject")), error)];
+}
+
+function messagePanel(messages) {
+  if (!messages || !messages.length) return [];
+  return [el("h2", {}, "Messages ready to send"), ...messages.map(m => {
+    const copy = el("button", {class: "act", onclick: async () => {
+      try { await navigator.clipboard.writeText("Subject: " + m.subject + "\n\n" + m.body); copy.textContent = "Copied"; }
+      catch { copy.textContent = "Select the text and copy it"; }
+    }}, "Copy");
+    return el("details", {class: "msg"}, el("summary", {}, "To " + m.to + ": " + m.subject), el("pre", {}, m.body), copy);
+  })];
+}
+
+function outcome(run, head, rest) {
+  const r = run.result;
+  const record = el("button", {class: "act primary", onclick: async () => {
+    record.disabled = true;
+    try { await api("/api/record?id=" + run.id, {method: "POST"}); record.textContent = "Recorded"; await load(); }
+    catch (e) { alert(e.message); }
+  }}, run.recorded ? "Recorded" : r.decision === "APPROVE" ? "Record as approved" : "Record as pending");
+  record.disabled = !!run.recorded || !!run.review || !r.ledger_entry;
+  head.replaceChildren(
+    el("h1", {class: r.decision}, WORD[r.decision]),
+    el("p", {class: "lead"}, r.headline),
+    el("p", {class: "meta"}, [run.file, r.vendor || "vendor not identified",
+      r.po ? r.po + (r.po_inferred ? " (inferred)" : " (quoted)") : "no PO", rupees(run.amount)].join(" \u00b7 ")),
+    ...(r.actions.length ? [el("h2", {}, "What happens next"),
+      ...r.actions.map(a => el("p", {class: "action"}, el("strong", {}, a.owner + ": "), a.action))] : []),
+    el("div", {class: "bar"}, record,
+      el("button", {class: "act", onclick: () => window.run(run.file)}, "Run again"),
+      el("span", {class: "meta"}, "Recording adds it to billing history, so later runs see it.")),
+    ...reviewPanel(run, updated => outcome(updated, head, rest)),
+    ...messagePanel(r.messages));
+  const fields = Object.entries(r.fields).map(([k, f]) =>
+    [k.replace(/_/g, " "), f.value === false ? "no" : f.value === true ? "yes" : f.value, f.source]);
+  rest.replaceChildren(
+    ...(r.candidates.length ? [el("h2", {}, "PO candidates"), table(["PO", "Score", "Signals, 0 to 1"],
+      r.candidates.map(c => [c.po_no, c.score, Object.entries(c.signals).map(([k, v]) => k + " " + v).join(", ")]))] : []),
+    el("h2", {}, "Extracted fields and where each came from"), table(["Field", "Value", "Source text"], fields),
+    el("h2", {}, "Line items"),
+    r.lines.length ? table(["Description", "Qty", "Unit price", "Amount"],
+      r.lines.map(l => [l.description, l.qty ?? "bundled", l.unit_price ?? "bundled", l.amount])) : el("p", {}, "No line items found."),
+    el("details", {}, el("summary", {}, "Raw text as read"), el("pre", {}, r.rows.map(x => x.text).join("\n"))));
+}
+
+async function openPast(id) {
+  const mine = ++view;
+  const past = await api("/api/past?id=" + id);
+  if (mine !== view) return;
+  current = past.file;
+  const head = el("div", {}), rest = el("div", {});
+  const still = names.includes(past.file);
+  $("main").replaceChildren(el("p", {}, el("a", {href: "#dashboard", onclick: showDashboard}, "Back to dashboard")),
+    head, el("div", {class: "cols"}, el("div", {}, el("h2", {}, "Checks"), ...past.result.checks.map(c => checkRow(c))),
+    el("div", {}, el("h2", {}, "Invoice"), still ? preview(past.file) : el("p", {}, "The PDF is no longer stored."))), rest);
+  outcome(past, head, rest);
+  drawNav();
+  scrollTo(0, 0);
+}
+
+async function runAll() {
+  history.replaceState(null, "", "#run");
+  for (const n of [...names]) {
+    current = n;
+    showReady();
+    const mine = view + 1;
+    await run(n);
+    if (view !== mine) return;
+  }
+  location.hash = "dashboard";
+}
+
+async function showDashboard() {
+  const mine = ++view;
+  await load();
+  if (mine !== view) return;
+  const all = data.runs;
+  const count = d => all.filter(r => r.decision === d);
+  const sum = list => list.reduce((t, r) => t + Number(r.amount || 0), 0);
+  const rows = all.filter(r => !filter || r.decision === filter);
+  // Latest run of each file only, so running twice does not count the money twice.
+  const latest = [...new Map([...all].reverse().map(r => [r.file, r])).values()];
+  const flagged = latest.filter(r => r.at_risk && r.review?.action !== "approve");
+  const select = el("select", {id: "filter", onchange: e => { filter = e.target.value; showDashboard(); }},
+    el("option", {value: ""}, "All decisions"), ...Object.entries(WORD).map(([k, v]) => el("option", {value: k}, v)));
+  select.value = filter;
+  $("main").replaceChildren(
+    el("h1", {}, "Dashboard"),
+    el("p", {class: "meta"}, all.length + " run(s), " + data.recorded + " recorded in billing history."),
+    el("div", {class: "totals"}, ...Object.entries(WORD).map(([k, v]) =>
+      el("div", {class: k}, el("b", {}, String(count(k).length)), v + ", " + rupees(sum(count(k)))))),
+    el("p", {class: "lead"}, flagged.length ? rupees(flagged.reduce((t, r) => t + Number(r.at_risk), 0)) +
+      " flagged before payment, across " + flagged.length + " invoice(s)." : "No money flagged yet."),
+    el("p", {class: "meta"}, "Whole invoice for a duplicate or changed bank account; only the excess for price or PO overrun. Latest run of each file."),
+    el("div", {class: "bar"}, el("button", {class: "act", onclick: runAll}, "Run every invoice"),
+      el("label", {}, "Show ", select)),
+    el("h2", {}, "Run history"),
+    rows.length ? table(["When", "Invoice", "Vendor", "Amount", "PO", "Decision", "Status", "Why"], rows.map(r => [
+      new Date(r.at).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}),
+      el("button", {onclick: () => openPast(r.id)}, r.invoice_no || r.file),
+      r.vendor, rupees(r.amount), r.po || "none",
+      el("strong", {class: r.decision}, WORD[r.decision]),
+      status(r),
+      r.headline])) : el("p", {}, "No runs to show. Run an invoice and it appears here."),
+    el("h2", {}, "Purchase orders"),
+    table(["PO", "Vendor", "For", "Value", "Billed", "Remaining", "Invoices"], data.pos.map(p =>
+      [p.po_no, p.vendor, p.description, rupees(p.value), rupees(p.billed), rupees(p.remaining), p.invoices])));
+  drawNav();
+}
+
+function route() { view++; location.hash === "#dashboard" ? showDashboard() : showReady(); }
+$("upload").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const out = await api("/api/upload?name=" + encodeURIComponent(file.name), {method: "POST", body: file});
+    await load();
+    pick(out.file);
+  } catch (err) { alert(err.message); }
+  e.target.value = "";
+};
+$("reset").onclick = async () => {
+  if (!confirm("Clear all run history and recorded invoices?")) return;
+  await api("/api/reset", {method: "POST"});
+  await load();
+  route();
+};
+window.run = run;
+$("tab-dashboard").onclick = () => { if (location.hash === "#dashboard") showDashboard(); };
+addEventListener("hashchange", route);
+load().then(route);
+</script>
+</body>
+</html>

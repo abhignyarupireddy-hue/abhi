@@ -1,0 +1,13 @@
+{
+  "company": {"name": "Kaveri Instruments Pvt Ltd", "gstin": "29AAKCK4821M1Z3"},
+  "ocr_min_confidence": 0.85,
+  "line_rounding": "1.00",
+  "total_rounding": "5.00",
+  "price_tolerance_pct": "2",
+  "po_tolerance_pct": "2",
+  "po_tolerance_cap": "5000",
+  "duplicate_window_days": 45,
+  "inferred_po_approval_limit": "200000",
+  "match": {"accept_score": 0.75, "margin": 0.2, "min_evidence": 0.7, "min_description": 0.6},
+  "synonyms": {"ac": "hvac", "airconditioning": "hvac", "amc": "maintenance", "upkeep": "maintenance", "notebook": "laptop", "display": "monitor"}
+}

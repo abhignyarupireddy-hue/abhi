@@ -1,0 +1,338 @@
+{
+  "file": "04a_implied_po_clear.pdf",
+  "decision": "APPROVE",
+  "headline": "All checks passed. Note: No PO quoted. Inferred PO-1007: score 0.94, 0.37 ahead of the next. Bundled invoice: compared at total level only. INR 2,000 over the remaining balance, inside tolerance.",
+  "actions": [],
+  "method": "text layer",
+  "fields": {
+    "invoice_no": {
+      "value": "CEW-881",
+      "conf": 1.0,
+      "source": "Invoice No: CEW-881"
+    },
+    "date": {
+      "value": "2026-03-28",
+      "conf": 1.0,
+      "source": "Invoice Date: 28-03-2026"
+    },
+    "po_ref": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "period": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "gstin": {
+      "value": "29AAHFC7890Q1Z6",
+      "conf": 1.0,
+      "source": "GSTIN: 29AAHFC7890Q1Z6"
+    },
+    "bank_account": {
+      "value": "602100998877",
+      "conf": 1.0,
+      "source": "Bank: HDFC Bank A/c No: 602100998877"
+    },
+    "site": {
+      "value": "Block B",
+      "conf": 1.0,
+      "source": "HVAC maintenance Block B incl. consumables  120,000.00"
+    },
+    "subtotal": {
+      "value": "120000.00",
+      "conf": 1.0,
+      "source": "Subtotal  120,000.00"
+    },
+    "tax": {
+      "value": "21600.00",
+      "conf": 1.0,
+      "source": "SGST 9%  10,800.00"
+    },
+    "tax_inclusive": {
+      "value": false,
+      "conf": null,
+      "source": null
+    },
+    "tax_rate": {
+      "value": "18",
+      "conf": 1.0,
+      "source": "SGST 9%  10,800.00"
+    },
+    "total": {
+      "value": "141600.00",
+      "conf": 1.0,
+      "source": "Grand Total  141,600.00"
+    }
+  },
+  "lines": [
+    {
+      "description": "HVAC maintenance Block B incl. consumables",
+      "qty": null,
+      "unit_price": null,
+      "amount": "120000.00",
+      "conf": 1.0
+    }
+  ],
+  "invoice": {
+    "invoice_no": "CEW-881",
+    "date": "2026-03-28",
+    "period": null,
+    "site": "Block B",
+    "gross": "141600.00",
+    "net": "120000.00",
+    "basis": "subtotal printed"
+  },
+  "vendor": "Coolair Engineering Works",
+  "po": "PO-1007",
+  "po_inferred": true,
+  "candidates": [
+    {
+      "po_no": "PO-1007",
+      "score": 0.94,
+      "evidence_weight": 0.9,
+      "signals": {
+        "description": 1.0,
+        "amount": 0.83,
+        "site": 1.0,
+        "date": 1.0
+      }
+    },
+    {
+      "po_no": "PO-1008",
+      "score": 0.57,
+      "evidence_weight": 0.9,
+      "signals": {
+        "description": 0.33,
+        "amount": 1.0,
+        "site": 0.0,
+        "date": 1.0
+      }
+    }
+  ],
+  "checks": [
+    {
+      "key": "extraction",
+      "title": "Extraction quality",
+      "status": "pass",
+      "reason": "All key values read at 85% confidence or better.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Read by text layer."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "required",
+      "title": "Required fields",
+      "status": "pass",
+      "reason": "Invoice number, date, vendor and total are all present.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "arithmetic",
+      "title": "Arithmetic",
+      "status": "pass",
+      "reason": "Lines, tax and total agree.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "INR 1,20,000 + tax INR 21,600 against total INR 1,41,600"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "vendor",
+      "title": "Approved vendor",
+      "status": "pass",
+      "reason": "GSTIN 29AAHFC7890Q1Z6 belongs to Coolair Engineering Works.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "bank",
+      "title": "Bank details",
+      "status": "pass",
+      "reason": "Account matches the vendor master.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "duplicate",
+      "title": "Duplicate",
+      "status": "pass",
+      "reason": "No earlier invoice looks like this one.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Compared with 0 earlier invoice(s); number normalised to 'CEW881'."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "po",
+      "title": "Purchase order",
+      "status": "warn",
+      "reason": "No PO quoted. Inferred PO-1007: score 0.94, 0.37 ahead of the next.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "PO-1007: 0.94  description 1.0, amount 0.83, site 1.0, date 1.0",
+        "PO-1008: 0.57  description 0.33, amount 1.0, site 0.0, date 1.0"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "tax",
+      "title": "Tax basis",
+      "status": "pass",
+      "reason": "Net INR 1,20,000 (subtotal printed). PO comparisons use this figure.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "lines",
+      "title": "Line items and price",
+      "status": "warn",
+      "reason": "Bundled invoice: compared at total level only.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "balance",
+      "title": "PO balance",
+      "status": "warn",
+      "reason": "INR 2,000 over the remaining balance, inside tolerance.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "PO-1007 value INR 1,18,000",
+        "remaining INR 1,18,000; this invoice INR 1,20,000; tolerance INR 2,360 for the whole PO"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "quantity",
+      "title": "Quantity billed",
+      "status": "na",
+      "reason": "No quantities to compare.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "receipt",
+      "title": "Goods received",
+      "status": "na",
+      "reason": "Service PO: no goods receipt applies.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "limit",
+      "title": "Authority for inferred PO",
+      "status": "pass",
+      "reason": "Inferred match is under INR 2,00,000.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    }
+  ],
+  "rows": [
+    {
+      "text": "Coolair Engineering Works  TAX INVOICE",
+      "conf": 1.0
+    },
+    {
+      "text": "GSTIN: 29AAHFC7890Q1Z6",
+      "conf": 1.0
+    },
+    {
+      "text": "Invoice No: CEW-881",
+      "conf": 1.0
+    },
+    {
+      "text": "Invoice Date: 28-03-2026",
+      "conf": 1.0
+    },
+    {
+      "text": "Bill to: Kaveri Instruments Pvt Ltd, Bengaluru GSTIN 29AAKCK4821M1Z3",
+      "conf": 1.0
+    },
+    {
+      "text": "Description  Amount (INR)",
+      "conf": 1.0
+    },
+    {
+      "text": "HVAC maintenance Block B incl. consumables  120,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Subtotal  120,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "CGST 9%  10,800.00",
+      "conf": 1.0
+    },
+    {
+      "text": "SGST 9%  10,800.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Grand Total  141,600.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Bank: HDFC Bank A/c No: 602100998877",
+      "conf": 1.0
+    },
+    {
+      "text": "Payment due within 30 days.",
+      "conf": 1.0
+    }
+  ],
+  "ledger_entry": {
+    "vendor_id": "V05",
+    "invoice_no": "CEW-881",
+    "invoice_date": "2026-03-28",
+    "period": null,
+    "po_no": "PO-1007",
+    "net": "120000.00",
+    "status": "approved",
+    "line_qty": ""
+  },
+  "messages": [],
+  "at_risk": null,
+  "ms": 20
+}

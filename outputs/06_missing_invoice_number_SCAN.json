@@ -1,0 +1,359 @@
+{
+  "file": "06_missing_invoice_number_SCAN.pdf",
+  "decision": "HOLD",
+  "headline": "Missing: invoice number. Nothing was guessed.",
+  "actions": [
+    {
+      "owner": "Vendor",
+      "action": "Ask the vendor to reissue with invoice number.",
+      "outcome": "HOLD",
+      "check": "Required fields"
+    }
+  ],
+  "method": "OCR",
+  "fields": {
+    "invoice_no": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "date": {
+      "value": "2026-03-18",
+      "conf": 0.999,
+      "source": "Invoice Date: 18-03-2026"
+    },
+    "po_ref": {
+      "value": "PO-1005",
+      "conf": 0.984,
+      "source": "PO Number: PO-1005"
+    },
+    "period": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "gstin": {
+      "value": "29AADCN3456P1Z4",
+      "conf": 1.0,
+      "source": "GSTIN:29AADCN3456P1Z4"
+    },
+    "bank_account": {
+      "value": "33445566778",
+      "conf": 0.988,
+      "source": "Bank: HDFC BankA/c No: 33445566778"
+    },
+    "site": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "subtotal": {
+      "value": "54000.00",
+      "conf": 1.0,
+      "source": "Subtotal  54,000.00"
+    },
+    "tax": {
+      "value": "9720.00",
+      "conf": 0.998,
+      "source": "SGST 9%  4,860.00"
+    },
+    "tax_inclusive": {
+      "value": false,
+      "conf": null,
+      "source": null
+    },
+    "tax_rate": {
+      "value": "18",
+      "conf": 0.998,
+      "source": "SGST 9%  4,860.00"
+    },
+    "total": {
+      "value": "63720.00",
+      "conf": 1.0,
+      "source": "Grand Total  63,720.00"
+    }
+  },
+  "lines": [
+    {
+      "description": "A4 printer paper carton",
+      "qty": "60",
+      "unit_price": "400.00",
+      "amount": "24000.00",
+      "conf": 1.0
+    },
+    {
+      "description": "Laser toner cartridge",
+      "qty": "12",
+      "unit_price": "2500.00",
+      "amount": "30000.00",
+      "conf": 0.999
+    }
+  ],
+  "invoice": {
+    "invoice_no": null,
+    "date": "2026-03-18",
+    "period": null,
+    "site": null,
+    "gross": "63720.00",
+    "net": "54000.00",
+    "basis": "subtotal printed"
+  },
+  "vendor": "Northwind Stationers",
+  "po": "PO-1005",
+  "po_inferred": false,
+  "candidates": [
+    {
+      "po_no": "PO-1005",
+      "score": 1.0,
+      "evidence_weight": 0.85,
+      "signals": {
+        "description": 1.0,
+        "amount": 1.0,
+        "date": 1.0,
+        "price": 1.0
+      }
+    }
+  ],
+  "checks": [
+    {
+      "key": "extraction",
+      "title": "Extraction quality",
+      "status": "pass",
+      "reason": "All key values read at 85% confidence or better.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Read by OCR."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "required",
+      "title": "Required fields",
+      "status": "fail",
+      "reason": "Missing: invoice number. Nothing was guessed.",
+      "outcome": "HOLD",
+      "owner": "Vendor",
+      "action": "Ask the vendor to reissue with invoice number.",
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "arithmetic",
+      "title": "Arithmetic",
+      "status": "pass",
+      "reason": "Lines, tax and total agree.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "A4 printer paper carton: 60 x INR 400 = INR 24,000",
+        "Laser toner cartridge: 12 x INR 2,500 = INR 30,000",
+        "INR 54,000 + tax INR 9,720 against total INR 63,720"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "vendor",
+      "title": "Approved vendor",
+      "status": "pass",
+      "reason": "GSTIN 29AADCN3456P1Z4 belongs to Northwind Stationers.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "bank",
+      "title": "Bank details",
+      "status": "pass",
+      "reason": "Account matches the vendor master.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "duplicate",
+      "title": "Duplicate",
+      "status": "pass",
+      "reason": "No earlier invoice looks like this one.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Compared with 0 earlier invoice(s); number normalised to '-'."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "po",
+      "title": "Purchase order",
+      "status": "pass",
+      "reason": "PO-1005 is quoted on the invoice, open and issued to this vendor.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "tax",
+      "title": "Tax basis",
+      "status": "pass",
+      "reason": "Net INR 54,000 (subtotal printed). PO comparisons use this figure.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "lines",
+      "title": "Line items and price",
+      "status": "pass",
+      "reason": "Every line is on the PO at an agreed price.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "A4 printer paper carton: billed INR 400, ordered at INR 400 (+0.0%)",
+        "Laser toner cartridge: billed INR 2,500, ordered at INR 2,500 (+0.0%)"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "balance",
+      "title": "PO balance",
+      "status": "pass",
+      "reason": "Fits. INR 0 will remain on PO-1005.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "PO-1005 value INR 54,000",
+        "remaining INR 54,000; this invoice INR 54,000; tolerance INR 1,080 for the whole PO"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "quantity",
+      "title": "Quantity billed",
+      "status": "pass",
+      "reason": "Within ordered quantities.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "A4 printer paper carton: ordered 60, billed before 0, now 60",
+        "Laser toner cartridge: ordered 12, billed before 0, now 12"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "receipt",
+      "title": "Goods received",
+      "status": "pass",
+      "reason": "Everything billed has been received.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "A4 printer paper carton: received 60, billed to date 60",
+        "Laser toner cartridge: received 12, billed to date 12"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "limit",
+      "title": "Authority for inferred PO",
+      "status": "na",
+      "reason": "PO was quoted by the vendor.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    }
+  ],
+  "rows": [
+    {
+      "text": "NorthwindStationers  TAX INVOICE",
+      "conf": 0.978
+    },
+    {
+      "text": "GSTIN:29AADCN3456P1Z4",
+      "conf": 1.0
+    },
+    {
+      "text": "Invoice Date: 18-03-2026",
+      "conf": 0.999
+    },
+    {
+      "text": "PO Number: PO-1005",
+      "conf": 0.984
+    },
+    {
+      "text": "Bill to: Kaveri Instruments Pvt Ltd, Bengaluru GSTIN 29AAKCK4821M1Z3",
+      "conf": 0.99
+    },
+    {
+      "text": "Description  Qty  Rate (INR)  Amount (INR)",
+      "conf": 1.0
+    },
+    {
+      "text": "A4 printer paper carton  60  400.00  24,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Laser toner cartridge  12  2,500.00  30,000.00",
+      "conf": 0.999
+    },
+    {
+      "text": "Subtotal  54,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "CGST 9%  4,860.00",
+      "conf": 0.987
+    },
+    {
+      "text": "SGST 9%  4,860.00",
+      "conf": 0.998
+    },
+    {
+      "text": "Grand Total  63,720.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Bank: HDFC BankA/c No: 33445566778",
+      "conf": 0.988
+    },
+    {
+      "text": "Payment due within 30 days.",
+      "conf": 0.993
+    }
+  ],
+  "ledger_entry": {
+    "vendor_id": "V04",
+    "invoice_no": "",
+    "invoice_date": "2026-03-18",
+    "period": null,
+    "po_no": "PO-1005",
+    "net": "54000.00",
+    "status": "pending",
+    "line_qty": "1:60;2:12"
+  },
+  "messages": [
+    {
+      "to": "Vendor",
+      "subject": "Hold: the invoice in 06_missing_invoice_number_SCAN.pdf (no number on it), Northwind Stationers",
+      "body": "Hello,\n\nWe cannot process your invoice yet.\n\nInvoice: the invoice in 06_missing_invoice_number_SCAN.pdf (no number on it) from Northwind Stationers, dated 2026-03-18\nPO: PO-1005\n\n- Missing: invoice number. Nothing was guessed.\n\nWhat we need:\n- Ask the vendor to reissue with invoice number.\n\nThank you,\nAccounts Payable"
+    }
+  ],
+  "at_risk": null,
+  "ms": 1346
+}

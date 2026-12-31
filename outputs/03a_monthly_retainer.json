@@ -1,0 +1,336 @@
+{
+  "file": "03a_monthly_retainer.pdf",
+  "decision": "APPROVE",
+  "headline": "All checks passed.",
+  "actions": [],
+  "method": "text layer",
+  "fields": {
+    "invoice_no": {
+      "value": "INV-2258",
+      "conf": 1.0,
+      "source": "Invoice No: INV-2258"
+    },
+    "date": {
+      "value": "2026-04-30",
+      "conf": 1.0,
+      "source": "Invoice Date: 30-04-2026"
+    },
+    "po_ref": {
+      "value": "PO-1002",
+      "conf": 1.0,
+      "source": "PO Number: PO-1002"
+    },
+    "period": {
+      "value": "2026-04",
+      "conf": 1.0,
+      "source": "Service period: April 2026"
+    },
+    "gstin": {
+      "value": "29AACCS9012L1Z8",
+      "conf": 1.0,
+      "source": "GSTIN: 29AACCS9012L1Z8"
+    },
+    "bank_account": {
+      "value": "918020045612378",
+      "conf": 1.0,
+      "source": "Bank: HDFC Bank A/c No: 918020045612378"
+    },
+    "site": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "subtotal": {
+      "value": "45000.00",
+      "conf": 1.0,
+      "source": "Taxable value  45,000.00"
+    },
+    "tax": {
+      "value": "8100.00",
+      "conf": 1.0,
+      "source": "IGST 18%  8,100.00"
+    },
+    "tax_inclusive": {
+      "value": false,
+      "conf": null,
+      "source": null
+    },
+    "tax_rate": {
+      "value": "18",
+      "conf": 1.0,
+      "source": "IGST 18%  8,100.00"
+    },
+    "total": {
+      "value": "53100.00",
+      "conf": 1.0,
+      "source": "Amount Due  53,100.00"
+    }
+  },
+  "lines": [
+    {
+      "description": "Monthly security and housekeeping retainer",
+      "qty": "1",
+      "unit_price": "45000.00",
+      "amount": "45000.00",
+      "conf": 1.0
+    }
+  ],
+  "invoice": {
+    "invoice_no": "INV-2258",
+    "date": "2026-04-30",
+    "period": "2026-04",
+    "site": null,
+    "gross": "53100.00",
+    "net": "45000.00",
+    "basis": "subtotal printed"
+  },
+  "vendor": "Sentinel Facility Services",
+  "po": "PO-1002",
+  "po_inferred": false,
+  "candidates": [
+    {
+      "po_no": "PO-1002",
+      "score": 0.86,
+      "evidence_weight": 0.85,
+      "signals": {
+        "description": 1.0,
+        "amount": 0.6,
+        "date": 1.0,
+        "price": 1.0
+      }
+    }
+  ],
+  "checks": [
+    {
+      "key": "extraction",
+      "title": "Extraction quality",
+      "status": "pass",
+      "reason": "All key values read at 85% confidence or better.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Read by text layer."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "required",
+      "title": "Required fields",
+      "status": "pass",
+      "reason": "Invoice number, date, vendor and total are all present.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "arithmetic",
+      "title": "Arithmetic",
+      "status": "pass",
+      "reason": "Lines, tax and total agree.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Monthly security and housekeeping retainer: 1 x INR 45,000 = INR 45,000",
+        "INR 45,000 + tax INR 8,100 against total INR 53,100"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "vendor",
+      "title": "Approved vendor",
+      "status": "pass",
+      "reason": "GSTIN 29AACCS9012L1Z8 belongs to Sentinel Facility Services.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "bank",
+      "title": "Bank details",
+      "status": "pass",
+      "reason": "Account matches the vendor master.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "duplicate",
+      "title": "Duplicate",
+      "status": "pass",
+      "reason": "Same amount as INV-2231 of 2026-03-31, but it covers 2026-03 and this covers 2026-04: a recurring charge, not a repeat.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Compared with 3 earlier invoice(s); number normalised to '2258'."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "po",
+      "title": "Purchase order",
+      "status": "pass",
+      "reason": "PO-1002 is quoted on the invoice, open and issued to this vendor.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "tax",
+      "title": "Tax basis",
+      "status": "pass",
+      "reason": "Net INR 45,000 (subtotal printed). PO comparisons use this figure.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "lines",
+      "title": "Line items and price",
+      "status": "pass",
+      "reason": "Every line is on the PO at an agreed price.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Monthly security and housekeeping retainer: billed INR 45,000, ordered at INR 45,000 (+0.0%)"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "balance",
+      "title": "PO balance",
+      "status": "pass",
+      "reason": "Fits. INR 3,60,000 will remain on PO-1002.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "PO-1002 value INR 5,40,000",
+        "less INV-2175 (paid) INR 45,000",
+        "less INV-2203 (paid) INR 45,000",
+        "less INV-2231 (paid) INR 45,000",
+        "remaining INR 4,05,000; this invoice INR 45,000; tolerance INR 5,000 for the whole PO"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "quantity",
+      "title": "Quantity billed",
+      "status": "pass",
+      "reason": "Within ordered quantities.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Monthly security and housekeeping retainer: ordered 12, billed before 3, now 1"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "receipt",
+      "title": "Goods received",
+      "status": "na",
+      "reason": "Service PO: no goods receipt applies.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "limit",
+      "title": "Authority for inferred PO",
+      "status": "na",
+      "reason": "PO was quoted by the vendor.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    }
+  ],
+  "rows": [
+    {
+      "text": "Sentinel Facility Services  TAX INVOICE",
+      "conf": 1.0
+    },
+    {
+      "text": "GSTIN: 29AACCS9012L1Z8",
+      "conf": 1.0
+    },
+    {
+      "text": "Invoice No: INV-2258",
+      "conf": 1.0
+    },
+    {
+      "text": "Invoice Date: 30-04-2026",
+      "conf": 1.0
+    },
+    {
+      "text": "PO Number: PO-1002",
+      "conf": 1.0
+    },
+    {
+      "text": "Service period: April 2026",
+      "conf": 1.0
+    },
+    {
+      "text": "Bill to: Kaveri Instruments Pvt Ltd, Bengaluru GSTIN 29AAKCK4821M1Z3",
+      "conf": 1.0
+    },
+    {
+      "text": "Description  Qty  Rate (INR)  Amount (INR)",
+      "conf": 1.0
+    },
+    {
+      "text": "Monthly security and housekeeping retainer  1  45,000.00  45,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Taxable value  45,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "IGST 18%  8,100.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Amount Due  53,100.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Bank: HDFC Bank A/c No: 918020045612378",
+      "conf": 1.0
+    },
+    {
+      "text": "Payment due within 30 days.",
+      "conf": 1.0
+    }
+  ],
+  "ledger_entry": {
+    "vendor_id": "V03",
+    "invoice_no": "INV-2258",
+    "invoice_date": "2026-04-30",
+    "period": "2026-04",
+    "po_no": "PO-1002",
+    "net": "45000.00",
+    "status": "approved",
+    "line_qty": "1:1"
+  },
+  "messages": [],
+  "at_risk": null,
+  "ms": 27
+}

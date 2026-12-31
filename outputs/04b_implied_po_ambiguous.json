@@ -1,0 +1,346 @@
+{
+  "file": "04b_implied_po_ambiguous.pdf",
+  "decision": "REVIEW",
+  "headline": "No PO quoted. PO-1008 (1.0) and PO-1007 (0.93) are too close to choose between; a winner needs a lead of 0.2.",
+  "actions": [
+    {
+      "owner": "Procurement",
+      "action": "Ask the requester which PO this belongs to.",
+      "outcome": "REVIEW",
+      "check": "Purchase order"
+    }
+  ],
+  "method": "text layer",
+  "fields": {
+    "invoice_no": {
+      "value": "CEW-902",
+      "conf": 1.0,
+      "source": "Invoice No: CEW-902"
+    },
+    "date": {
+      "value": "2026-03-31",
+      "conf": 1.0,
+      "source": "Invoice Date: 31-03-2026"
+    },
+    "po_ref": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "period": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "gstin": {
+      "value": "29AAHFC7890Q1Z6",
+      "conf": 1.0,
+      "source": "GSTIN: 29AAHFC7890Q1Z6"
+    },
+    "bank_account": {
+      "value": "602100998877",
+      "conf": 1.0,
+      "source": "Bank: HDFC Bank A/c No: 602100998877"
+    },
+    "site": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "subtotal": {
+      "value": "120000.00",
+      "conf": 1.0,
+      "source": "Subtotal  120,000.00"
+    },
+    "tax": {
+      "value": "21600.00",
+      "conf": 1.0,
+      "source": "SGST 9%  10,800.00"
+    },
+    "tax_inclusive": {
+      "value": false,
+      "conf": null,
+      "source": null
+    },
+    "tax_rate": {
+      "value": "18",
+      "conf": 1.0,
+      "source": "SGST 9%  10,800.00"
+    },
+    "total": {
+      "value": "141600.00",
+      "conf": 1.0,
+      "source": "Grand Total  141,600.00"
+    }
+  },
+  "lines": [
+    {
+      "description": "Maintenance services - March",
+      "qty": null,
+      "unit_price": null,
+      "amount": "120000.00",
+      "conf": 1.0
+    }
+  ],
+  "invoice": {
+    "invoice_no": "CEW-902",
+    "date": "2026-03-31",
+    "period": null,
+    "site": null,
+    "gross": "141600.00",
+    "net": "120000.00",
+    "basis": "subtotal printed"
+  },
+  "vendor": "Coolair Engineering Works",
+  "po": null,
+  "po_inferred": false,
+  "candidates": [
+    {
+      "po_no": "PO-1008",
+      "score": 1.0,
+      "evidence_weight": 0.75,
+      "signals": {
+        "description": 1.0,
+        "amount": 1.0,
+        "date": 1.0
+      }
+    },
+    {
+      "po_no": "PO-1007",
+      "score": 0.93,
+      "evidence_weight": 0.75,
+      "signals": {
+        "description": 1.0,
+        "amount": 0.83,
+        "date": 1.0
+      }
+    }
+  ],
+  "checks": [
+    {
+      "key": "extraction",
+      "title": "Extraction quality",
+      "status": "pass",
+      "reason": "All key values read at 85% confidence or better.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Read by text layer."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "required",
+      "title": "Required fields",
+      "status": "pass",
+      "reason": "Invoice number, date, vendor and total are all present.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "arithmetic",
+      "title": "Arithmetic",
+      "status": "pass",
+      "reason": "Lines, tax and total agree.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "INR 1,20,000 + tax INR 21,600 against total INR 1,41,600"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "vendor",
+      "title": "Approved vendor",
+      "status": "pass",
+      "reason": "GSTIN 29AAHFC7890Q1Z6 belongs to Coolair Engineering Works.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "bank",
+      "title": "Bank details",
+      "status": "pass",
+      "reason": "Account matches the vendor master.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "duplicate",
+      "title": "Duplicate",
+      "status": "pass",
+      "reason": "No earlier invoice looks like this one.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Compared with 0 earlier invoice(s); number normalised to 'CEW902'."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "po",
+      "title": "Purchase order",
+      "status": "fail",
+      "reason": "No PO quoted. PO-1008 (1.0) and PO-1007 (0.93) are too close to choose between; a winner needs a lead of 0.2.",
+      "outcome": "REVIEW",
+      "owner": "Procurement",
+      "action": "Ask the requester which PO this belongs to.",
+      "evidence": [
+        "PO-1008: 1.0  description 1.0, amount 1.0, date 1.0",
+        "PO-1007: 0.93  description 1.0, amount 0.83, date 1.0"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "tax",
+      "title": "Tax basis",
+      "status": "pass",
+      "reason": "Net INR 1,20,000 (subtotal printed). PO comparisons use this figure.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "lines",
+      "title": "Line items and price",
+      "status": "not_run",
+      "reason": "Needs a confirmed PO and a net amount.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "balance",
+      "title": "PO balance",
+      "status": "not_run",
+      "reason": "Needs a confirmed PO and a net amount.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "quantity",
+      "title": "Quantity billed",
+      "status": "not_run",
+      "reason": "Needs a confirmed PO and a net amount.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "receipt",
+      "title": "Goods received",
+      "status": "not_run",
+      "reason": "Needs a confirmed PO and a net amount.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "limit",
+      "title": "Authority for inferred PO",
+      "status": "not_run",
+      "reason": "Needs a confirmed PO and a net amount.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    }
+  ],
+  "rows": [
+    {
+      "text": "Coolair Engineering Works  TAX INVOICE",
+      "conf": 1.0
+    },
+    {
+      "text": "GSTIN: 29AAHFC7890Q1Z6",
+      "conf": 1.0
+    },
+    {
+      "text": "Invoice No: CEW-902",
+      "conf": 1.0
+    },
+    {
+      "text": "Invoice Date: 31-03-2026",
+      "conf": 1.0
+    },
+    {
+      "text": "Bill to: Kaveri Instruments Pvt Ltd, Bengaluru GSTIN 29AAKCK4821M1Z3",
+      "conf": 1.0
+    },
+    {
+      "text": "Description  Amount (INR)",
+      "conf": 1.0
+    },
+    {
+      "text": "Maintenance services - March  120,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Subtotal  120,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "CGST 9%  10,800.00",
+      "conf": 1.0
+    },
+    {
+      "text": "SGST 9%  10,800.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Grand Total  141,600.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Bank: HDFC Bank A/c No: 602100998877",
+      "conf": 1.0
+    },
+    {
+      "text": "Payment due within 30 days.",
+      "conf": 1.0
+    }
+  ],
+  "ledger_entry": {
+    "vendor_id": "V05",
+    "invoice_no": "CEW-902",
+    "invoice_date": "2026-03-31",
+    "period": null,
+    "po_no": null,
+    "net": "120000.00",
+    "status": "pending",
+    "line_qty": ""
+  },
+  "messages": [
+    {
+      "to": "Procurement",
+      "subject": "Review: invoice CEW-902, Coolair Engineering Works",
+      "body": "Hi Procurement,\n\nThis invoice needs your decision.\n\nInvoice: invoice CEW-902 from Coolair Engineering Works, dated 2026-03-31\nPO: none matched\n\n- No PO quoted. PO-1008 (1.0) and PO-1007 (0.93) are too close to choose between; a winner needs a lead of 0.2.\n\nWhat we need:\n- Ask the requester which PO this belongs to.\n\nThank you,\nAccounts Payable"
+    }
+  ],
+  "at_risk": null,
+  "ms": 20
+}

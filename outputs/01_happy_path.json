@@ -1,0 +1,346 @@
+{
+  "file": "01_happy_path.pdf",
+  "decision": "APPROVE",
+  "headline": "All checks passed.",
+  "actions": [],
+  "method": "text layer",
+  "fields": {
+    "invoice_no": {
+      "value": "BC-5521",
+      "conf": 1.0,
+      "source": "Invoice No: BC-5521"
+    },
+    "date": {
+      "value": "2026-03-12",
+      "conf": 1.0,
+      "source": "Invoice Date: 12-03-2026"
+    },
+    "po_ref": {
+      "value": "PO-1003",
+      "conf": 1.0,
+      "source": "PO Number: PO-1003"
+    },
+    "period": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "gstin": {
+      "value": "29AAEFB5678K1Z2",
+      "conf": 1.0,
+      "source": "GSTIN: 29AAEFB5678K1Z2"
+    },
+    "bank_account": {
+      "value": "001105009876",
+      "conf": 1.0,
+      "source": "Bank: HDFC Bank A/c No: 001105009876"
+    },
+    "site": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "subtotal": {
+      "value": "650000.00",
+      "conf": 1.0,
+      "source": "Subtotal  650,000.00"
+    },
+    "tax": {
+      "value": "117000.00",
+      "conf": 1.0,
+      "source": "SGST 9%  58,500.00"
+    },
+    "tax_inclusive": {
+      "value": false,
+      "conf": null,
+      "source": null
+    },
+    "tax_rate": {
+      "value": "18",
+      "conf": 1.0,
+      "source": "SGST 9%  58,500.00"
+    },
+    "total": {
+      "value": "767000.00",
+      "conf": 1.0,
+      "source": "Grand Total  767,000.00"
+    }
+  },
+  "lines": [
+    {
+      "description": "Laptop 14 inch 16GB",
+      "qty": "10",
+      "unit_price": "65000.00",
+      "amount": "650000.00",
+      "conf": 1.0
+    }
+  ],
+  "invoice": {
+    "invoice_no": "BC-5521",
+    "date": "2026-03-12",
+    "period": null,
+    "site": null,
+    "gross": "767000.00",
+    "net": "650000.00",
+    "basis": "subtotal printed"
+  },
+  "vendor": "Brightline Computing LLP",
+  "po": "PO-1003",
+  "po_inferred": false,
+  "candidates": [
+    {
+      "po_no": "PO-1003",
+      "score": 1.0,
+      "evidence_weight": 0.85,
+      "signals": {
+        "description": 1.0,
+        "amount": 1.0,
+        "date": 1.0,
+        "price": 1.0
+      }
+    },
+    {
+      "po_no": "PO-1004",
+      "score": 0.43,
+      "evidence_weight": 0.85,
+      "signals": {
+        "description": 0.25,
+        "amount": 0.6,
+        "date": 1.0,
+        "price": 0.0
+      }
+    }
+  ],
+  "checks": [
+    {
+      "key": "extraction",
+      "title": "Extraction quality",
+      "status": "pass",
+      "reason": "All key values read at 85% confidence or better.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Read by text layer."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "required",
+      "title": "Required fields",
+      "status": "pass",
+      "reason": "Invoice number, date, vendor and total are all present.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "arithmetic",
+      "title": "Arithmetic",
+      "status": "pass",
+      "reason": "Lines, tax and total agree.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Laptop 14 inch 16GB: 10 x INR 65,000 = INR 6,50,000",
+        "INR 6,50,000 + tax INR 1,17,000 against total INR 7,67,000"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "vendor",
+      "title": "Approved vendor",
+      "status": "pass",
+      "reason": "GSTIN 29AAEFB5678K1Z2 belongs to Brightline Computing LLP.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "bank",
+      "title": "Bank details",
+      "status": "pass",
+      "reason": "Account matches the vendor master.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "duplicate",
+      "title": "Duplicate",
+      "status": "pass",
+      "reason": "No earlier invoice looks like this one.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Compared with 0 earlier invoice(s); number normalised to 'BC5521'."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "po",
+      "title": "Purchase order",
+      "status": "pass",
+      "reason": "PO-1003 is quoted on the invoice, open and issued to this vendor.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "tax",
+      "title": "Tax basis",
+      "status": "pass",
+      "reason": "Net INR 6,50,000 (subtotal printed). PO comparisons use this figure.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "lines",
+      "title": "Line items and price",
+      "status": "pass",
+      "reason": "Every line is on the PO at an agreed price.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Laptop 14 inch 16GB: billed INR 65,000, ordered at INR 65,000 (+0.0%)"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "balance",
+      "title": "PO balance",
+      "status": "pass",
+      "reason": "Fits. INR 0 will remain on PO-1003.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "PO-1003 value INR 6,50,000",
+        "remaining INR 6,50,000; this invoice INR 6,50,000; tolerance INR 5,000 for the whole PO"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "quantity",
+      "title": "Quantity billed",
+      "status": "pass",
+      "reason": "Within ordered quantities.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Laptop 14 inch 16GB: ordered 10, billed before 0, now 10"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "receipt",
+      "title": "Goods received",
+      "status": "pass",
+      "reason": "Everything billed has been received.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Laptop 14 inch 16GB: received 10, billed to date 10"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "limit",
+      "title": "Authority for inferred PO",
+      "status": "na",
+      "reason": "PO was quoted by the vendor.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    }
+  ],
+  "rows": [
+    {
+      "text": "Brightline Computing LLP  TAX INVOICE",
+      "conf": 1.0
+    },
+    {
+      "text": "GSTIN: 29AAEFB5678K1Z2",
+      "conf": 1.0
+    },
+    {
+      "text": "Invoice No: BC-5521",
+      "conf": 1.0
+    },
+    {
+      "text": "Invoice Date: 12-03-2026",
+      "conf": 1.0
+    },
+    {
+      "text": "PO Number: PO-1003",
+      "conf": 1.0
+    },
+    {
+      "text": "Bill to: Kaveri Instruments Pvt Ltd, Bengaluru GSTIN 29AAKCK4821M1Z3",
+      "conf": 1.0
+    },
+    {
+      "text": "Description  Qty  Rate (INR)  Amount (INR)",
+      "conf": 1.0
+    },
+    {
+      "text": "Laptop 14 inch 16GB  10  65,000.00  650,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Subtotal  650,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "CGST 9%  58,500.00",
+      "conf": 1.0
+    },
+    {
+      "text": "SGST 9%  58,500.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Grand Total  767,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Bank: HDFC Bank A/c No: 001105009876",
+      "conf": 1.0
+    },
+    {
+      "text": "Payment due within 30 days.",
+      "conf": 1.0
+    }
+  ],
+  "ledger_entry": {
+    "vendor_id": "V02",
+    "invoice_no": "BC-5521",
+    "invoice_date": "2026-03-12",
+    "period": null,
+    "po_no": "PO-1003",
+    "net": "650000.00",
+    "status": "approved",
+    "line_qty": "1:10"
+  },
+  "messages": [],
+  "at_risk": null,
+  "ms": 27
+}

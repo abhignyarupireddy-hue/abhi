@@ -1,0 +1,343 @@
+{
+  "file": "03b_disguised_duplicate.pdf",
+  "decision": "REJECT",
+  "headline": "'Inv. 02231' is INV-2231 of 2026-03-31 (INR 45,000, paid) again: same number once formatting is removed, same amount.",
+  "actions": [
+    {
+      "owner": "AP team",
+      "action": "Return to vendor as already billed.",
+      "outcome": "REJECT",
+      "check": "Duplicate"
+    }
+  ],
+  "method": "text layer",
+  "fields": {
+    "invoice_no": {
+      "value": "Inv. 02231",
+      "conf": 1.0,
+      "source": "Bill No: Inv. 02231"
+    },
+    "date": {
+      "value": "2026-04-02",
+      "conf": 1.0,
+      "source": "Date: 02 April 2026"
+    },
+    "po_ref": {
+      "value": "PO-1002",
+      "conf": 1.0,
+      "source": "Purchase Order: 1002"
+    },
+    "period": {
+      "value": "2026-03",
+      "conf": 1.0,
+      "source": "Service period: March 2026"
+    },
+    "gstin": {
+      "value": "29AACCS9012L1Z8",
+      "conf": 1.0,
+      "source": "GSTIN: 29AACCS9012L1Z8"
+    },
+    "bank_account": {
+      "value": "918020045612378",
+      "conf": 1.0,
+      "source": "Bank: HDFC Bank  A/c No: 918020045612378"
+    },
+    "site": {
+      "value": null,
+      "conf": null,
+      "source": null
+    },
+    "subtotal": {
+      "value": "45000.00",
+      "conf": 1.0,
+      "source": "Subtotal  45,000.00"
+    },
+    "tax": {
+      "value": "8100.00",
+      "conf": 1.0,
+      "source": "SGST 9%  4,050.00"
+    },
+    "tax_inclusive": {
+      "value": false,
+      "conf": null,
+      "source": null
+    },
+    "tax_rate": {
+      "value": "18",
+      "conf": 1.0,
+      "source": "SGST 9%  4,050.00"
+    },
+    "total": {
+      "value": "53100.00",
+      "conf": 1.0,
+      "source": "Grand Total  53,100.00"
+    }
+  },
+  "lines": [
+    {
+      "description": "Security and housekeeping retainer",
+      "qty": null,
+      "unit_price": null,
+      "amount": "45000.00",
+      "conf": 1.0
+    }
+  ],
+  "invoice": {
+    "invoice_no": "Inv. 02231",
+    "date": "2026-04-02",
+    "period": "2026-03",
+    "site": null,
+    "gross": "53100.00",
+    "net": "45000.00",
+    "basis": "subtotal printed"
+  },
+  "vendor": "Sentinel Facility Services",
+  "po": "PO-1002",
+  "po_inferred": false,
+  "candidates": [
+    {
+      "po_no": "PO-1002",
+      "score": 0.84,
+      "evidence_weight": 0.75,
+      "signals": {
+        "description": 1.0,
+        "amount": 0.6,
+        "date": 1.0
+      }
+    }
+  ],
+  "checks": [
+    {
+      "key": "extraction",
+      "title": "Extraction quality",
+      "status": "pass",
+      "reason": "All key values read at 85% confidence or better.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "Read by text layer."
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "required",
+      "title": "Required fields",
+      "status": "pass",
+      "reason": "Invoice number, date, vendor and total are all present.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "arithmetic",
+      "title": "Arithmetic",
+      "status": "pass",
+      "reason": "Lines, tax and total agree.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "INR 45,000 + tax INR 8,100 against total INR 53,100"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "vendor",
+      "title": "Approved vendor",
+      "status": "pass",
+      "reason": "GSTIN 29AACCS9012L1Z8 belongs to Sentinel Facility Services.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "bank",
+      "title": "Bank details",
+      "status": "pass",
+      "reason": "Account matches the vendor master.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "duplicate",
+      "title": "Duplicate",
+      "status": "fail",
+      "reason": "'Inv. 02231' is INV-2231 of 2026-03-31 (INR 45,000, paid) again: same number once formatting is removed, same amount.",
+      "outcome": "REJECT",
+      "owner": "AP team",
+      "action": "Return to vendor as already billed.",
+      "evidence": [
+        "Compared with 3 earlier invoice(s); number normalised to '2231'."
+      ],
+      "at_risk": "53100.00"
+    },
+    {
+      "key": "po",
+      "title": "Purchase order",
+      "status": "pass",
+      "reason": "PO-1002 is quoted on the invoice, open and issued to this vendor.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "tax",
+      "title": "Tax basis",
+      "status": "pass",
+      "reason": "Net INR 45,000 (subtotal printed). PO comparisons use this figure.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "lines",
+      "title": "Line items and price",
+      "status": "warn",
+      "reason": "Bundled invoice: compared at total level only.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "balance",
+      "title": "PO balance",
+      "status": "pass",
+      "reason": "Fits. INR 3,60,000 will remain on PO-1002.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [
+        "PO-1002 value INR 5,40,000",
+        "less INV-2175 (paid) INR 45,000",
+        "less INV-2203 (paid) INR 45,000",
+        "less INV-2231 (paid) INR 45,000",
+        "remaining INR 4,05,000; this invoice INR 45,000; tolerance INR 5,000 for the whole PO"
+      ],
+      "at_risk": null
+    },
+    {
+      "key": "quantity",
+      "title": "Quantity billed",
+      "status": "na",
+      "reason": "No quantities to compare.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "receipt",
+      "title": "Goods received",
+      "status": "na",
+      "reason": "Service PO: no goods receipt applies.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    },
+    {
+      "key": "limit",
+      "title": "Authority for inferred PO",
+      "status": "na",
+      "reason": "PO was quoted by the vendor.",
+      "outcome": null,
+      "owner": null,
+      "action": null,
+      "evidence": [],
+      "at_risk": null
+    }
+  ],
+  "rows": [
+    {
+      "text": "Sentinel Facility Services  TAX INVOICE",
+      "conf": 1.0
+    },
+    {
+      "text": "GSTIN: 29AACCS9012L1Z8",
+      "conf": 1.0
+    },
+    {
+      "text": "Bill No: Inv. 02231",
+      "conf": 1.0
+    },
+    {
+      "text": "Date: 02 April 2026",
+      "conf": 1.0
+    },
+    {
+      "text": "Purchase Order: 1002",
+      "conf": 1.0
+    },
+    {
+      "text": "Service period: March 2026",
+      "conf": 1.0
+    },
+    {
+      "text": "Bill to: Kaveri Instruments Pvt Ltd, Bengaluru  GSTIN 29AAKCK4821M1Z3",
+      "conf": 1.0
+    },
+    {
+      "text": "Description  Amount (INR)",
+      "conf": 1.0
+    },
+    {
+      "text": "Security and housekeeping retainer  45,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Subtotal  45,000.00",
+      "conf": 1.0
+    },
+    {
+      "text": "CGST 9%  4,050.00",
+      "conf": 1.0
+    },
+    {
+      "text": "SGST 9%  4,050.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Grand Total  53,100.00",
+      "conf": 1.0
+    },
+    {
+      "text": "Bank: HDFC Bank  A/c No: 918020045612378",
+      "conf": 1.0
+    },
+    {
+      "text": "Payment due within 30 days.",
+      "conf": 1.0
+    }
+  ],
+  "ledger_entry": null,
+  "messages": [
+    {
+      "to": "AP team",
+      "subject": "Reject: invoice Inv. 02231, Sentinel Facility Services",
+      "body": "Hi team,\n\nThis invoice needs a look.\n\nInvoice: invoice Inv. 02231 from Sentinel Facility Services, dated 2026-04-02\nPO: PO-1002\n\n- 'Inv. 02231' is INV-2231 of 2026-03-31 (INR 45,000, paid) again: same number once formatting is removed, same amount.\n\nWhat we need:\n- Return to vendor as already billed.\n\nThank you,\nAccounts Payable"
+    },
+    {
+      "to": "Vendor",
+      "subject": "Reject: invoice Inv. 02231, Sentinel Facility Services",
+      "body": "Hello,\n\nWe cannot process your invoice yet.\n\nInvoice: invoice Inv. 02231 from Sentinel Facility Services, dated 2026-04-02\nPO: PO-1002\n\n- Our records show this invoice has already been billed.\n\nWhat we need:\n- No action is needed if this was sent in error. Otherwise, reply with the supporting details.\n\nThank you,\nAccounts Payable"
+    }
+  ],
+  "at_risk": "53100.00",
+  "ms": 24
+}

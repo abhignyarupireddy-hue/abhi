@@ -1,0 +1,6 @@
+pymupdf
+rapidocr
+onnxruntime
+reportlab
+pillow
+pytest

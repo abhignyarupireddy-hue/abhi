@@ -1,0 +1,7 @@
+vendor_id,name,aliases,gstin,bank_account,status
+V01,Meridian Office Furnishings,Meridian Furnishings,29AABCM1234F1Z5,50200011223344,approved
+V02,Brightline Computing LLP,Brightline Computing,29AAEFB5678K1Z2,001105009876,approved
+V03,Sentinel Facility Services,Sentinel Facility,29AACCS9012L1Z8,918020045612378,approved
+V04,Northwind Stationers,Northwind,29AADCN3456P1Z4,33445566778,approved
+V05,Coolair Engineering Works,Coolair Engineering,29AAHFC7890Q1Z6,602100998877,approved
+V06,Quickfix Traders,Quickfix,29AAGCQ2222R1Z1,111122223333,blocked

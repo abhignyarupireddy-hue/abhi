@@ -1,0 +1,8 @@
+po_no,vendor_id,date,type,site,description,net_amount,status
+PO-1001,V01,2026-01-12,goods,,Office chairs and work desks,1000000,open
+PO-1002,V03,2026-01-02,service,,Security and housekeeping retainer 2026,540000,open
+PO-1003,V02,2026-02-03,goods,,Laptops for engineering team,650000,open
+PO-1004,V02,2026-02-20,goods,,Monitors and monitor arms,700000,open
+PO-1005,V04,2026-03-01,goods,,Printer paper and toner,54000,open
+PO-1007,V05,2026-02-10,service,Block B,HVAC maintenance and consumables,118000,open
+PO-1008,V05,2026-02-15,service,Block A,Electrical maintenance and repairs,120000,open
