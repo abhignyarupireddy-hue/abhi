@@ -72,7 +72,7 @@ details.msg pre{white-space:pre-wrap;font:inherit;font-size:.95rem}
   <nav aria-label="Desk">
     <strong>Invoice review desk</strong>
     <div><a href="#run" id="tab-run">Run an invoice</a><a href="#dashboard" id="tab-dashboard">Dashboard</a></div>
-    <label class="act">Add a PDF<input id="upload" type="file" multiple accept=".pdf,.jpg,.jpeg,.png"></label>
+    <label class="act">Add PDF or photo<input id="upload" type="file" multiple accept=".pdf,.jpg,.jpeg,.png"></label>
     <button class="act" id="all">Select all</button>
     <button class="act primary" id="batch" disabled>Run selected (0)</button>
     <ul id="list" aria-label="Invoices ready to run"></ul>
@@ -250,6 +250,23 @@ function reviewPanel(run, redraw) {
       el("button", {class: "act", onclick: send("reject")}, "Reject")), error)];
 }
 
+function teachPanel(run) {
+  const r = run.result;
+  if (run.review || !r.vendor_id || r.fields.invoice_no.value !== null) return [];
+  const label = el("input", {type: "text", id: "label", maxlength: 30, placeholder: "e.g. Ref No"});
+  const error = el("p", {class: "REJECT", role: "alert"});
+  const save = async () => {
+    try {
+      const updated = await api("/api/teach?id=" + run.id, {method: "POST", body: JSON.stringify({label: label.value})});
+      await load();
+      openPast(updated.id);
+    } catch (e) { error.textContent = e.message; }
+  };
+  return [el("h2", {}, "Teach the desk"), el("div", {class: "form"},
+    el("label", {for: "label"}, "Is the invoice number there under another name? Type the words printed before it. It is saved for " + r.vendor + " only."),
+    label, el("div", {class: "bar"}, el("button", {class: "act primary", onclick: save}, "Save and check again")), error)];
+}
+
 function messagePanel(messages) {
   if (!messages || !messages.length) return [];
   return [el("h2", {}, "Messages ready to send"), ...messages.map(m => {
@@ -279,6 +296,7 @@ function outcome(run, head, rest) {
     el("div", {class: "bar"}, record,
       el("button", {class: "act", onclick: () => window.run(run.file)}, "Run again"),
       el("span", {class: "meta"}, "Recording adds it to billing history, so later runs see it.")),
+    ...teachPanel(run),
     ...reviewPanel(run, updated => outcome(updated, head, rest)),
     ...messagePanel(r.messages));
   const fields = Object.entries(r.fields).map(([k, f]) =>

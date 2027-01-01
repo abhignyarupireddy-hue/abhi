@@ -25,6 +25,7 @@ PUBLIC = os.environ.get("PUBLIC") == "1"
 UPLOADS, LEDGER = ROOT / "runtime" / "uploads", ROOT / "runtime" / "ledger.csv"
 COLUMNS = ["vendor_id", "invoice_no", "invoice_date", "period", "po_no", "net", "status", "line_qty", "run_id"]
 RUNS = ROOT / "runtime" / "runs.jsonl"
+LABELS = ROOT / "runtime" / "labels.json"
 LOCK = threading.Lock()
 
 
@@ -65,8 +66,45 @@ def save_ledger(rows):
         writer.writerows(rows)
 
 
+def labels():
+    return json.loads(LABELS.read_text(encoding="utf-8")) if LABELS.exists() else {}
+
+
+def new_run(name, result):
+    run = {"id": uuid.uuid4().hex[:10], "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+           "file": name, "decision": result["decision"], "headline": result["headline"],
+           "vendor": result["vendor"], "po": result["po"], "invoice_no": result["fields"]["invoice_no"]["value"],
+           "amount": result["invoice"]["gross"], "at_risk": result["at_risk"], "ms": result["ms"],
+           "recorded": None, "review": None, "result": result}
+    save_runs(runs() + [run])
+    return run
+
+
+def teach(run_id, label):
+    """Save where this vendor prints its invoice number, then check the invoice again. Caller holds LOCK."""
+    run = next((x for x in runs() if x["id"] == run_id), None)
+    path = files().get(run["file"]) if run else None
+    if not path:
+        return 404, {"error": "That run or its PDF is no longer stored."}
+    vendor_id = run["result"].get("vendor_id")
+    if not vendor_id or run["invoice_no"] or run.get("review"):
+        return 409, {"error": "There is nothing to correct on this run."}
+    if not 3 <= len(label) <= 30 or re.search(r"\b(p\.?o|order|gst\w*|a/c|account|date|total|amount)\b", label, re.I):
+        return 400, {"error": "Type the words printed just before the invoice number, such as Ref No."}
+    saved = {**labels(), vendor_id: label}
+    db = database()
+    db["labels"] = saved
+    result = process(path, db)
+    if not result["fields"]["invoice_no"]["value"]:
+        return 400, {"error": f"No number found after '{label}' on this invoice. Nothing was saved."}
+    LABELS.parent.mkdir(exist_ok=True)
+    LABELS.write_text(json.dumps(saved), encoding="utf-8")
+    return 200, new_run(run["file"], result)
+
+
 def database(without_run=None):
     db = load(ROOT / "data")
+    db["labels"] = labels()
     db["history"] += [history_entry(r) for r in ledger_rows() if without_run is None or r["run_id"] != without_run]
     return db
 
@@ -123,7 +161,7 @@ def read_preview(path):
 def photo_to_pdf(data):
     """Turn a JPG or PNG into a one-page PDF, so it goes through the same OCR path as a scan."""
     image = Image.open(io.BytesIO(data))
-    if image.format not in ("JPEG", "PNG"):
+    if image.format not in ("JPEG", "PNG", "MPO"):  # MPO: some phone JPEGs
         raise ValueError("unsupported image")
     image = ImageOps.exif_transpose(image).convert("L")
     image.thumbnail((2000, 2000))  # phone photos are large; keep OCR memory down
@@ -229,10 +267,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(400, {"error": "Unreadable form."})
             with LOCK:
                 return self.send(*review(query.get("id", [""])[0], action, who, why))
+        if url.path == "/api/teach":
+            try:
+                label = str(json.loads(body or b"{}").get("label") or "").strip()
+            except (ValueError, AttributeError):
+                return self.send(400, {"error": "Unreadable form."})
+            with LOCK:
+                return self.send(*teach(query.get("id", [""])[0], label))
         if url.path == "/api/reset":
             with LOCK:
                 LEDGER.unlink(missing_ok=True)
                 RUNS.unlink(missing_ok=True)
+                LABELS.unlink(missing_ok=True)
             return self.send(200, {})
         self.send(404, {"error": "Not found."})
 
@@ -259,13 +305,7 @@ class Handler(BaseHTTPRequestHandler):
                 result = process(path, database(), on_event=write)
             except Exception as exc:  # a bad PDF must not take the desk down
                 return write({"type": "error", "error": f"Could not read this file: {exc}"})
-            total = result["invoice"]["gross"]
-            run = {"id": uuid.uuid4().hex[:10], "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                   "file": name, "decision": result["decision"], "headline": result["headline"],
-                   "vendor": result["vendor"], "po": result["po"], "invoice_no": result["fields"]["invoice_no"]["value"],
-                   "amount": total, "at_risk": result["at_risk"], "ms": result["ms"], "recorded": None,
-                   "review": None, "result": result}
-            save_runs(runs() + [run])
+            run = new_run(name, result)
         write({"type": "done", "run": run})
 
     def log_message(self, *args):

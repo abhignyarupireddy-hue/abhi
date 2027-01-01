@@ -200,6 +200,13 @@ def parse_fields(rows, company_gstin):
     return f, parse_lines(rows)
 
 
+def labelled_number(rows, label):
+    """Invoice number written after a label a reviewer taught for this vendor."""
+    words = r"\s*".join(re.escape(w) for w in label.split())
+    m, row = _first(rows, r"(?<![A-Za-z])" + words + r"\s*[.:#\-]*\s*([A-Z0-9\-/]*\d[A-Z0-9\-/]*)")
+    return (m.group(1), row) if m else (None, None)
+
+
 def parse_lines(rows):
     """Line items sit between the table header and the first totals row."""
     start = 0

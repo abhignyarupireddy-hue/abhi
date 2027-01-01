@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import messages, rules
 from .data import load
-from .extract import parse_fields, read_pdf
+from .extract import field, labelled_number, parse_fields, read_pdf
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -70,6 +70,14 @@ def process(pdf_path, db=None, cfg=None, preview=False, on_event=None):
     emit({"type": "stage", "stage": "extract", "detail": f"{found} fields, {len(lines)} line item(s)", "ms": elapsed()})
     c = rules.Checks(lambda item: emit({"type": "check", "check": _jsonable(item), "ms": elapsed()}))
     vendor, how, detail = rules.find_vendor(f, rows, db["vendors"])
+    # Only fills a gap, only for the vendor the label was taught for; the payment rules are unchanged.
+    label = db.get("labels", {}).get(vendor["vendor_id"]) if vendor else None
+    if label and not inv["invoice_no"]:
+        number, row = labelled_number(rows, label)
+        if number:
+            f["invoice_no"] = field(number, row)
+            f["invoice_no"]["source"] += f"  (read using saved correction: '{label}')"
+            inv["invoice_no"] = number
 
     rules.extraction_quality(c, f, lines, method, cfg)
     rules.required_fields(c, f, inv, vendor)
@@ -102,7 +110,7 @@ def process(pdf_path, db=None, cfg=None, preview=False, on_event=None):
     result = {
         "file": Path(pdf_path).name, "decision": decision, "headline": headline, "actions": actions,
         "method": method, "fields": f, "lines": lines, "invoice": {k: v for k, v in inv.items() if k != "lines"},
-        "vendor": vendor["name"] if vendor else None, "po": po["po_no"] if po else None, "po_inferred": inferred,
+        "vendor": vendor["name"] if vendor else None, "vendor_id": vendor["vendor_id"] if vendor else None, "po": po["po_no"] if po else None, "po_inferred": inferred,
         "candidates": candidates, "checks": c.items, "rows": rows,
         "ledger_entry": None if not vendor or inv["net"] is None or decision == "REJECT" else {
             "vendor_id": vendor["vendor_id"], "invoice_no": inv["invoice_no"] or "", "invoice_date": inv["date"],

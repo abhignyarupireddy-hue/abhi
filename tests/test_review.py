@@ -15,6 +15,7 @@ from invoice_flow.pipeline import ROOT, process
 def desk(tmp_path, monkeypatch):
     """A real server on a spare port with throwaway history."""
     monkeypatch.setattr(app, "RUNS", tmp_path / "runs.jsonl")
+    monkeypatch.setattr(app, "LABELS", tmp_path / "labels.json")
     monkeypatch.setattr(app, "LEDGER", tmp_path / "ledger.csv")
     server = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
     monkeypatch.setattr(app, "PORT", server.server_port)
@@ -80,3 +81,17 @@ def test_messages_go_to_the_right_people():
 def test_money_flagged_is_not_double_counted():
     assert process(ROOT / "samples" / "02_split_po_overbill_SCAN.pdf")["at_risk"] == "36000.00"
     assert process(ROOT / "samples" / "05_total_matches_lines_do_not.pdf")["at_risk"] == "30000.00"
+
+
+def test_correction_is_learned_for_that_vendor_only(desk):
+    sample = lambda n: ROOT / "samples" / f"{n}.pdf"
+    first = process(sample("08_new_label_ref_no"), app.database())
+    assert first["decision"] == "HOLD"
+    run = app.new_run("08_new_label_ref_no.pdf", first)
+    assert app.teach(run["id"], "PO Number")[0] == 400
+    assert app.teach(run["id"], "Wrong words")[0] == 400 and not app.labels()
+    status, updated = app.teach(run["id"], "Ref No")
+    assert status == 200 and updated["decision"] == "APPROVE" and updated["invoice_no"] == "SFS-3001"
+    later = process(sample("09_same_vendor_next_month"), app.database())
+    assert later["decision"] == "APPROVE" and later["fields"]["invoice_no"]["value"] == "SFS-3045"
+    assert process(sample("06_missing_invoice_number_SCAN"), app.database())["decision"] == "HOLD"
