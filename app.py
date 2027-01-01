@@ -3,6 +3,7 @@
 Set PUBLIC=1 (and PORT) to serve it on a host; see DEPLOY.md."""
 import csv
 import datetime as dt
+import io
 import json
 import os
 import re
@@ -13,6 +14,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import pymupdf
+from PIL import Image, ImageOps
 
 from invoice_flow.data import history_entry, load
 from invoice_flow.pipeline import ROOT, process
@@ -118,6 +120,18 @@ def read_preview(path):
         return doc[0].get_pixmap(dpi=90).tobytes("png")
 
 
+def photo_to_pdf(data):
+    """Turn a JPG or PNG into a one-page PDF, so it goes through the same OCR path as a scan."""
+    image = Image.open(io.BytesIO(data))
+    if image.format not in ("JPEG", "PNG"):
+        raise ValueError("unsupported image")
+    image = ImageOps.exif_transpose(image).convert("L")
+    image.thumbnail((2000, 2000))  # phone photos are large; keep OCR memory down
+    out = io.BytesIO()
+    image.save(out, "PDF", resolution=max(image.size) * 72 / 842)  # long side = A4
+    return out.getvalue()
+
+
 class Handler(BaseHTTPRequestHandler):
     def send(self, status, body, kind="application/json"):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
@@ -180,7 +194,10 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/upload":
             stem = re.sub(r"[^A-Za-z0-9_\-]", "_", Path(query.get("name", ["invoice"])[0]).stem)[:60] or "invoice"
             if not body.startswith(b"%PDF"):
-                return self.send(400, {"error": "That file is not a PDF."})
+                try:
+                    body = photo_to_pdf(body)
+                except Exception:
+                    return self.send(400, {"error": "Upload a PDF, JPG or PNG."})
             UPLOADS.mkdir(parents=True, exist_ok=True)
             name = f"upload_{stem}_{uuid.uuid4().hex[:4]}.pdf"
             (UPLOADS / name).write_bytes(body)
