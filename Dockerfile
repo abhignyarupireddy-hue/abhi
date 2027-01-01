@@ -7,6 +7,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN python -c "from rapidocr import RapidOCR; RapidOCR()"
 COPY . .
 RUN mkdir -p runtime && chmod 777 runtime
-ENV PUBLIC=1 PORT=7860
+ENV PUBLIC=1 PORT=7860 MALLOC_ARENA_MAX=2
 EXPOSE 7860
 CMD ["python", "app.py"]
