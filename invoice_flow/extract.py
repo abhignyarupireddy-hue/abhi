@@ -1,11 +1,14 @@
 """PDF -> rows of text (text layer or OCR) -> structured fields, each with its source."""
 import datetime as dt
+import json
 import re
+import subprocess
+import sys
 from decimal import Decimal
+from pathlib import Path
 
 import pymupdf as fitz
 
-_ocr = None
 MONTHS = {m: i for i, m in enumerate(
     "jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
 
@@ -31,9 +34,17 @@ def _group_rows(boxes):
     return out
 
 
+def _ocr_page(png):
+    """OCR in a short-lived process, so its memory is handed back to the host after every page."""
+    run = subprocess.run([sys.executable, str(Path(__file__).with_name("ocr_worker.py"))],
+                         input=png, capture_output=True, timeout=180)
+    if run.returncode:
+        raise RuntimeError(f"OCR stopped (exit code {run.returncode})")
+    return json.loads(run.stdout.splitlines()[-1])
+
+
 def read_pdf(path):
     """Return (rows, method, png_bytes_of_first_page)."""
-    global _ocr
     rows, methods, preview = [], set(), None
     with fitz.open(path) as doc:
         if doc.page_count > 5:
@@ -47,21 +58,7 @@ def read_pdf(path):
                 rows += _group_rows([(w[0], w[1], w[2], w[3], w[4], 1.0) for w in words])
                 continue
             methods.add("OCR")
-            if _ocr is None:
-                from rapidocr import RapidOCR
-                # Tuned to fit a 512 MB host: one thread, no memory arena, smaller detector input.
-                _ocr = RapidOCR(params={
-                    "EngineConfig.onnxruntime.intra_op_num_threads": 1,
-                    "EngineConfig.onnxruntime.inter_op_num_threads": 1,
-                    "EngineConfig.onnxruntime.enable_cpu_mem_arena": False,
-                    "Det.limit_type": "max", "Det.limit_side_len": 960,
-                    "Global.use_cls": False, "Rec.rec_batch_num": 1})
-            result = _ocr(page.get_pixmap(dpi=150).tobytes("png"))
-            boxes = []
-            if result.boxes is not None:
-                for quad, text, score in zip(result.boxes, result.txts, result.scores):
-                    xs, ys = [p[0] for p in quad], [p[1] for p in quad]
-                    boxes.append((min(xs), min(ys), max(xs), max(ys), text, float(score)))
+            boxes = _ocr_page(page.get_pixmap(dpi=150).tobytes("png"))
             rows += _group_rows(boxes)
     return rows, " + ".join(sorted(methods)), preview
 
